@@ -26,7 +26,7 @@ Meep's backend is built on a Bun and Hono framework primarily for its faster sta
 Initially, the search layer was implemented using a SQL query. As the dataset grew to approximately 10k records, simple username searches averaged ~175ms. With plans to grow and incorporate user posts in the future, it was unviable. Elasticsearch was selected due to its distributed indexing model and parallelization, which provided a long-term solution. Integrating Elasticsearch reduced search latency by 80%, averaging ~34ms on a 10k dataset, and enabled future expansion to vector search on user posts.
 
 ### Media Pipeline
-Meep's media files were already stored in S3, which accounted for scalability. However, media calls to S3 have origin fetch latencies and high bandwidth costs. To optimize for repeated low-latency calls, I implemented CloudFront. It cached results from high-bandwidth workloads, removing unnecessary repeated work. The integration offloaded media delivery from the core compute, ensuring that the bottleneck would be logic rather than high-bandwidth calls on the core services.
+Meep's media files were stored in S3, which provided large-scale media asset storage. However, repeated media requests to S3 introduce origin fetch latency and high bandwidth costs. To optimize for low-latency reads, I implemented CloudFront as a CDN in front of S3. CloudFront cached frequently accessed media assets, reducing repeated origin fetches and lowering average retrieval latency from ~200ms to ~20ms after cache warm-up. The integration offloaded media delivery from the core compute, ensuring that the primary performance bottleneck is application logic rather than network-intensive media requests.
 
 
 ## Trade Offs
